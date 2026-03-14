@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap
+    PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN"
+    "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="settlement">
+
+    <!-- 상태 확인 -->
+    <select id="getSettlementStatus" parameterClass="map" resultClass="int">
+        SELECT COUNT(1)
+        FROM settlement_cutoff_history
+        WHERE yymm = #yymm#
+          AND type = #type#
+    </select>
+
+    <select id="getAdjustmentStatusByCustomer" parameterClass="map" resultClass="int">
+        SELECT COUNT(1)
+        FROM settlement_adjustment
+        WHERE yymm = #yymm#
+          AND type = #type#
+          AND customer_id = #customer_id#
+    </select>
+
+    <!-- 조회 -->
+    <select id="getClosedSettlementStats" parameterClass="map" resultClass="hashmap">
+        SELECT *
+        FROM settlement_monthly_snapshot
+        WHERE yymm = #yymm#
+          AND type = #type#
+    </select>
+
+    <select id="getRealtimeSettlementStats" parameterClass="map" resultClass="hashmap">
+        SELECT *
+        FROM settlement_realtime_view
+        WHERE type = #type#
+          AND billing_date BETWEEN #paramfromDate# AND #paramtoDate#
+    </select>
+
+    <!-- 저장 -->
+    <insert id="insertSettlementRecord" parameterClass="map">
+        INSERT INTO settlement_monthly_snapshot (
+            yymm, type, standard_amt, standard_delivery_amt, reference_table,
+            readtypecd_mng, readtypecd_nor, code1, code2, created_by
+        ) VALUES (
+            #yymm#, #type#, #standard_amt#, #standard_delivery_amt#, #referenceTable#,
+            #readtypecd_mng#, #readtypecd_nor#, #code1#, #code2#, #insertId#
+        )
+    </insert>
+
+    <insert id="insertSettlementCutoffRecord" parameterClass="map">
+        INSERT INTO settlement_cutoff_history (
+            yymm, type, from_date, to_date, created_by
+        ) VALUES (
+            #yymm#, #type#, #paramfromDate#, #paramtoDate#, #insertId#
+        )
+    </insert>
+
+    <delete id="deleteSettlementRecord" parameterClass="map">
+        DELETE FROM settlement_monthly_snapshot
+        WHERE yymm = #yymm#
+          AND type = #type#
+    </delete>
+
+    <delete id="deleteSettlementCutoffRecord" parameterClass="map">
+        DELETE FROM settlement_cutoff_history
+        WHERE yymm = #yymm#
+          AND type = #type#
+    </delete>
+
+    <insert id="insertAdjustmentRecord" parameterClass="map">
+        INSERT INTO settlement_adjustment (
+            yymm, type, customer_id, adjust_qty, adjust_amt, adjust_delivery, description, created_by
+        ) VALUES (
+            #yymm#, #type#, #customer_id#, #adQty#, #adAmt#, #adjustDeliv#, #description#, #loginId#
+        )
+    </insert>
+
+    <delete id="deleteAdjustmentRecord" parameterClass="map">
+        DELETE FROM settlement_adjustment
+        WHERE yymm = #yymm#
+          AND type = #type#
+          AND customer_id = #customer_id#
+    </delete>
+
+</sqlMap>
